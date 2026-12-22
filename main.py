@@ -59,3 +59,11 @@ def database_check():
             "message": "MongoDB connection failed",
             "error": str(e)
         }
+
+@app.get("/find_students")
+def get_students():
+    students = students_collection.find()
+    result = []
+    for student in students:
+        result.append(format_student(student))
+    return result
