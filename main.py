@@ -4,13 +4,22 @@ from pydantic import BaseModel
 
 class Student(BaseModel):
     name: str
-    email: int
+    email: str
     course: str
 
 class StudentUpdate(BaseModel):
     name: str | None = None
     email: str | None = None
     course: str | None = None
+
+def format_student(student):
+
+    return {
+        "id": str(student["_id"]),
+        "name": student["name"],
+        "email": student["email"],
+        "course": student["course"]
+    }
 
 app = FastAPI()
 
@@ -21,6 +30,15 @@ db = client["student_db"]
 
 # Select Collection
 students_collection = db["students"]
+
+@app.post("/students")
+def create_student(student: Student):
+    student_data = student.model_dump()
+    result = students_collection.insert_one(student_data)
+    return{
+        "message": "Student created successfully",
+        "student_id": str(result.inserted_id)
+    }
 
 @app.get("/health")
 def health_check():
